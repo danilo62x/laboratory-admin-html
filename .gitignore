@@ -1,0 +1,4 @@
+node_modules
+.DS_Store
+*.local
+# Note: assets/css/tailwind.css IS committed (precompiled output shipped with the template)

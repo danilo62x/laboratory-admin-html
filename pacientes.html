@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Pacientes — LabPanel</title>
+
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/menu.js"></script>
+</head>
+<body>
+  <div id="app">
+    <div class="space-y-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-title-sm font-bold text-heading">Pacientes</h1>
+          <p class="mt-1 text-sm text-muted">Cadastro e histórico de pacientes do laboratório.</p>
+        </div>
+        <button class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600">
+          <span id="btn-novo-pac-icon"></span> Novo paciente
+        </button>
+      </div>
+
+      <section class="surface-card rounded-2xl border shadow-theme-sm">
+        <header class="flex items-center justify-between gap-3 border-b border-themed px-5 py-4 md:px-6">
+          <div>
+            <h3 class="text-base font-semibold text-heading">Listagem de Pacientes</h3>
+            <p class="mt-0.5 text-xs text-muted">Pesquise por nome, CPF ou convênio</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="search" placeholder="Buscar..." class="h-9 w-44 rounded-lg border border-themed bg-gray-50 px-3 text-sm text-body outline-none focus:border-brand-300 dark:bg-gray-900" />
+            <select id="conv-filter" class="surface-card h-9 rounded-lg border border-themed bg-card-bg px-3 text-sm text-body outline-none focus:border-brand-300">
+              <option value="">Todos os convênios</option>
+              <option>Particular</option>
+              <option>Unimed</option>
+              <option>Bradesco Saúde</option>
+              <option>SulAmérica</option>
+              <option>SUS</option>
+            </select>
+          </div>
+        </header>
+        <div class="overflow-x-auto p-5 md:p-6">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-themed text-xs uppercase tracking-wide text-muted">
+              <tr>
+                <th class="w-12 py-3"><input type="checkbox" id="select-all" class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500" /></th>
+                <th class="py-3 pr-4 font-medium">Paciente</th>
+                <th class="py-3 pr-4 font-medium">CPF</th>
+                <th class="py-3 pr-4 font-medium">Data de Nasc.</th>
+                <th class="py-3 pr-4 font-medium">Telefone</th>
+                <th class="py-3 pr-4 font-medium">Convênio</th>
+                <th class="py-3 pr-4 font-medium">Últ. Exame</th>
+                <th class="py-3 pr-4 text-right font-medium">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="rows" class="divide-y divide-themed"></tbody>
+          </table>
+        </div>
+        <footer class="border-t border-themed px-5 py-3 text-xs text-muted md:px-6">
+          Mostrando <span id="row-count">0</span> pacientes
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js"></script>
+  <script>
+    document.getElementById('btn-novo-pac-icon').innerHTML = icon('plus', { size: 16, strokeWidth: 2.5 });
+
+    const ROWS = [
+      { id: 1, name: 'Fernanda Oliveira', initials: 'FO', cpf: '321.654.987-00', nascimento: '12/03/1985', telefone: '(11) 99821-3456', convenio: 'Unimed', ultimoExame: '27/06/2026' },
+      { id: 2, name: 'Roberto Santos', initials: 'RS', cpf: '456.789.123-11', nascimento: '30/07/1970', telefone: '(11) 98745-6321', convenio: 'Particular', ultimoExame: '27/06/2026' },
+      { id: 3, name: 'Mariana Costa', initials: 'MC', cpf: '123.456.789-22', nascimento: '05/11/1990', telefone: '(21) 99632-4587', convenio: 'Bradesco Saúde', ultimoExame: '26/06/2026' },
+      { id: 4, name: 'José Almeida', initials: 'JA', cpf: '789.123.456-33', nascimento: '22/01/1955', telefone: '(11) 97412-3698', convenio: 'SUS', ultimoExame: '26/06/2026' },
+      { id: 5, name: 'Beatriz Souza', initials: 'BS', cpf: '654.321.987-44', nascimento: '14/09/1998', telefone: '(11) 96325-7412', convenio: 'SulAmérica', ultimoExame: '25/06/2026' },
+      { id: 6, name: 'Diego Ferreira', initials: 'DF', cpf: '987.654.321-55', nascimento: '08/06/1978', telefone: '(31) 98521-3647', convenio: 'Unimed', ultimoExame: '25/06/2026' },
+      { id: 7, name: 'Camila Ramos', initials: 'CR', cpf: '147.258.369-66', nascimento: '19/04/2000', telefone: '(11) 99874-5236', convenio: 'Particular', ultimoExame: '24/06/2026' },
+      { id: 8, name: 'Lucas Barros', initials: 'LB', cpf: '369.258.147-77', nascimento: '03/12/1965', telefone: '(11) 97856-3214', convenio: 'Bradesco Saúde', ultimoExame: '24/06/2026' },
+      { id: 9, name: 'Tatiana Lima', initials: 'TL', cpf: '258.147.369-88', nascimento: '27/08/1993', telefone: '(21) 98632-4571', convenio: 'SulAmérica', ultimoExame: '23/06/2026' },
+      { id: 10, name: 'André Pereira', initials: 'AP', cpf: '741.852.963-99', nascimento: '16/02/1982', telefone: '(11) 99741-8523', convenio: 'Unimed', ultimoExame: '23/06/2026' },
+    ];
+
+    function convClass(c) {
+      if (c === 'Particular') return 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-400';
+      if (c === 'Unimed') return 'bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-500';
+      if (c === 'Bradesco Saúde') return 'bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-500';
+      if (c === 'SulAmérica') return 'bg-blue-light-50 text-blue-light-700 dark:bg-blue-light-500/15 dark:text-blue-light-500';
+      return 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400';
+    }
+
+    function render() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const cf = document.getElementById('conv-filter').value;
+      const filtered = ROWS.filter((r) =>
+        (!q || r.name.toLowerCase().includes(q) || r.cpf.includes(q)) &&
+        (!cf || r.convenio === cf)
+      );
+      document.getElementById('rows').innerHTML = filtered.length
+        ? filtered.map((r) => `
+          <tr class="text-body">
+            <td class="py-3"><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500" /></td>
+            <td class="py-3 pr-4">
+              <div class="flex items-center gap-3">
+                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">${r.initials}</span>
+                <span class="font-medium text-heading">${r.name}</span>
+              </div>
+            </td>
+            <td class="py-3 pr-4 font-mono text-xs text-muted">${r.cpf}</td>
+            <td class="py-3 pr-4 text-muted">${r.nascimento}</td>
+            <td class="py-3 pr-4 text-muted">${r.telefone}</td>
+            <td class="py-3 pr-4"><span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${convClass(r.convenio)}">${r.convenio}</span></td>
+            <td class="py-3 pr-4 text-muted">${r.ultimoExame}</td>
+            <td class="py-3 pr-4">
+              <div class="flex items-center justify-end gap-1">
+                <button class="rounded-md p-1.5 text-muted hover:bg-gray-100 hover:text-brand-500 dark:hover:bg-gray-800">${icon('eye', { size: 16 })}</button>
+                <button class="rounded-md p-1.5 text-muted hover:bg-gray-100 hover:text-brand-500 dark:hover:bg-gray-800">${icon('edit', { size: 16 })}</button>
+                <button class="rounded-md p-1.5 text-muted hover:bg-error-50 hover:text-error-600 dark:hover:bg-error-500/15">${icon('trash', { size: 16 })}</button>
+              </div>
+            </td>
+          </tr>`).join('')
+        : '<tr><td colspan="8" class="py-8 text-center text-sm text-muted">Nenhum paciente encontrado.</td></tr>';
+      document.getElementById('row-count').textContent = filtered.length;
+    }
+
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('conv-filter').addEventListener('change', render);
+    render();
+  </script>
+</body>
+</html>

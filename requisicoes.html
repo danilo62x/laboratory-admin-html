@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Requisições — LabPanel</title>
+
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/menu.js"></script>
+</head>
+<body>
+  <div id="app">
+    <div class="space-y-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-title-sm font-bold text-heading">Requisições</h1>
+          <p class="mt-1 text-sm text-muted">Gerencie as solicitações de exames dos pacientes.</p>
+        </div>
+        <button class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600">
+          <span id="btn-nova-req-icon"></span> Nova requisição
+        </button>
+      </div>
+
+      <section class="surface-card rounded-2xl border shadow-theme-sm">
+        <header class="flex items-center justify-between gap-3 border-b border-themed px-5 py-4 md:px-6">
+          <div>
+            <h3 class="text-base font-semibold text-heading">Listagem de Requisições</h3>
+            <p class="mt-0.5 text-xs text-muted">Filtre por status e pesquise por paciente ou exame</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="search" placeholder="Buscar..." class="h-9 w-44 rounded-lg border border-themed bg-gray-50 px-3 text-sm text-body outline-none focus:border-brand-300 dark:bg-gray-900" />
+            <select id="status-filter" class="surface-card h-9 rounded-lg border border-themed bg-card-bg px-3 text-sm text-body outline-none focus:border-brand-300">
+              <option value="">Todos</option>
+              <option>Concluído</option>
+              <option>Em análise</option>
+              <option>Pendente</option>
+              <option>Rejeitado</option>
+            </select>
+          </div>
+        </header>
+        <div class="overflow-x-auto p-5 md:p-6">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-themed text-xs uppercase tracking-wide text-muted">
+              <tr>
+                <th class="w-12 py-3"><input type="checkbox" id="select-all" class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500" /></th>
+                <th class="py-3 pr-4 font-medium">Nº Req.</th>
+                <th class="py-3 pr-4 font-medium">Paciente</th>
+                <th class="py-3 pr-4 font-medium">Exame Solicitado</th>
+                <th class="py-3 pr-4 font-medium">Médico</th>
+                <th class="py-3 pr-4 font-medium">Urgência</th>
+                <th class="py-3 pr-4 font-medium">Status</th>
+                <th class="py-3 pr-4 font-medium">Data</th>
+                <th class="py-3 pr-4 text-right font-medium">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="rows" class="divide-y divide-themed"></tbody>
+          </table>
+        </div>
+        <footer class="border-t border-themed px-5 py-3 text-xs text-muted md:px-6">
+          Mostrando <span id="row-count">0</span> requisições
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js"></script>
+  <script>
+    document.getElementById('btn-nova-req-icon').innerHTML = icon('plus', { size: 16, strokeWidth: 2.5 });
+
+    const ROWS = [
+      { id: 1001, patient: 'Fernanda Oliveira', exame: 'Hemograma completo', medico: 'Dr. Paulo Mendes', urgencia: 'Normal', status: 'Concluído', date: '27/06/2026' },
+      { id: 1002, patient: 'Roberto Santos', exame: 'Glicemia em jejum', medico: 'Dra. Carla Lima', urgencia: 'Urgente', status: 'Em análise', date: '27/06/2026' },
+      { id: 1003, patient: 'Mariana Costa', exame: 'Urina tipo I', medico: 'Dr. Paulo Mendes', urgencia: 'Normal', status: 'Concluído', date: '26/06/2026' },
+      { id: 1004, patient: 'José Almeida', exame: 'TSH / T4 livre', medico: 'Dra. Ana Torres', urgencia: 'Normal', status: 'Pendente', date: '26/06/2026' },
+      { id: 1005, patient: 'Beatriz Souza', exame: 'Colesterol total e frações', medico: 'Dr. Ricardo Neves', urgencia: 'Normal', status: 'Rejeitado', date: '25/06/2026' },
+      { id: 1006, patient: 'Diego Ferreira', exame: 'Hemoglobina glicada (HbA1c)', medico: 'Dra. Carla Lima', urgencia: 'Urgente', status: 'Em análise', date: '25/06/2026' },
+      { id: 1007, patient: 'Camila Ramos', exame: 'Ultrassom abdominal', medico: 'Dr. Felipe Gomes', urgencia: 'Normal', status: 'Pendente', date: '24/06/2026' },
+      { id: 1008, patient: 'Lucas Barros', exame: 'Coagulograma completo', medico: 'Dra. Ana Torres', urgencia: 'Urgente', status: 'Concluído', date: '24/06/2026' },
+      { id: 1009, patient: 'Tatiana Lima', exame: 'Função renal (creatinina / ureia)', medico: 'Dr. Paulo Mendes', urgencia: 'Normal', status: 'Concluído', date: '23/06/2026' },
+      { id: 1010, patient: 'André Pereira', exame: 'Perfil lipídico completo', medico: 'Dr. Ricardo Neves', urgencia: 'Normal', status: 'Em análise', date: '23/06/2026' },
+    ];
+
+    function statusClass(s) {
+      if (s === 'Concluído') return 'bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-500';
+      if (s === 'Em análise') return 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-400';
+      if (s === 'Pendente') return 'bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-500';
+      return 'bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500';
+    }
+    function urgenciaClass(u) {
+      return u === 'Urgente'
+        ? 'bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500'
+        : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400';
+    }
+
+    function render() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const sf = document.getElementById('status-filter').value;
+      const filtered = ROWS.filter((r) =>
+        (!q || r.patient.toLowerCase().includes(q) || r.exame.toLowerCase().includes(q)) &&
+        (!sf || r.status === sf)
+      );
+      document.getElementById('rows').innerHTML = filtered.length
+        ? filtered.map((r) => `
+          <tr class="text-body">
+            <td class="py-3"><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500" /></td>
+            <td class="py-3 pr-4 font-mono text-xs text-muted">#${String(r.id).padStart(5, '0')}</td>
+            <td class="py-3 pr-4 font-medium text-heading">${r.patient}</td>
+            <td class="py-3 pr-4">${r.exame}</td>
+            <td class="py-3 pr-4 text-muted">${r.medico}</td>
+            <td class="py-3 pr-4"><span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${urgenciaClass(r.urgencia)}">${r.urgencia}</span></td>
+            <td class="py-3 pr-4"><span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass(r.status)}">${r.status}</span></td>
+            <td class="py-3 pr-4 text-muted">${r.date}</td>
+            <td class="py-3 pr-4">
+              <div class="flex items-center justify-end gap-1">
+                <button class="rounded-md p-1.5 text-muted hover:bg-gray-100 hover:text-brand-500 dark:hover:bg-gray-800">${icon('eye', { size: 16 })}</button>
+                <button class="rounded-md p-1.5 text-muted hover:bg-gray-100 hover:text-brand-500 dark:hover:bg-gray-800">${icon('edit', { size: 16 })}</button>
+                <button class="rounded-md p-1.5 text-muted hover:bg-error-50 hover:text-error-600 dark:hover:bg-error-500/15">${icon('trash', { size: 16 })}</button>
+              </div>
+            </td>
+          </tr>`).join('')
+        : '<tr><td colspan="9" class="py-8 text-center text-sm text-muted">Nenhuma requisição encontrada.</td></tr>';
+      document.getElementById('row-count').textContent = filtered.length;
+    }
+
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('status-filter').addEventListener('change', render);
+    render();
+  </script>
+</body>
+</html>

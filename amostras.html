@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Amostras — LabPanel</title>
+
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/menu.js"></script>
+</head>
+<body>
+  <div id="app">
+    <div class="space-y-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-title-sm font-bold text-heading">Amostras</h1>
+          <p class="mt-1 text-sm text-muted">Rastreabilidade e controle de qualidade das amostras coletadas.</p>
+        </div>
+        <button class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600">
+          <span id="btn-nova-am-icon"></span> Registrar amostra
+        </button>
+      </div>
+
+      <section class="surface-card rounded-2xl border shadow-theme-sm">
+        <header class="flex items-center justify-between gap-3 border-b border-themed px-5 py-4 md:px-6">
+          <div>
+            <h3 class="text-base font-semibold text-heading">Listagem de Amostras</h3>
+            <p class="mt-0.5 text-xs text-muted">Filtre por status e pesquise por código de barras ou paciente</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="search" placeholder="Buscar..." class="h-9 w-44 rounded-lg border border-themed bg-gray-50 px-3 text-sm text-body outline-none focus:border-brand-300 dark:bg-gray-900" />
+            <select id="status-filter" class="surface-card h-9 rounded-lg border border-themed bg-card-bg px-3 text-sm text-body outline-none focus:border-brand-300">
+              <option value="">Todos os status</option>
+              <option>Coletada</option>
+              <option>Em análise</option>
+              <option>Concluída</option>
+              <option>Rejeitada</option>
+              <option>Aguardando</option>
+            </select>
+          </div>
+        </header>
+        <div class="overflow-x-auto p-5 md:p-6">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-themed text-xs uppercase tracking-wide text-muted">
+              <tr>
+                <th class="w-12 py-3"><input type="checkbox" id="select-all" class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500" /></th>
+                <th class="py-3 pr-4 font-medium">Código de Barras</th>
+                <th class="py-3 pr-4 font-medium">Paciente</th>
+                <th class="py-3 pr-4 font-medium">Tipo de Amostra</th>
+                <th class="py-3 pr-4 font-medium">Volume</th>
+                <th class="py-3 pr-4 font-medium">Responsável Coleta</th>
+                <th class="py-3 pr-4 font-medium">Coletado em</th>
+                <th class="py-3 pr-4 font-medium">Status</th>
+                <th class="py-3 pr-4 text-right font-medium">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="rows" class="divide-y divide-themed"></tbody>
+          </table>
+        </div>
+        <footer class="border-t border-themed px-5 py-3 text-xs text-muted md:px-6">
+          Mostrando <span id="row-count">0</span> amostras
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <script src="assets/js/layout.js"></script>
+  <script>
+    document.getElementById('btn-nova-am-icon').innerHTML = icon('plus', { size: 16, strokeWidth: 2.5 });
+
+    const ROWS = [
+      { codigo: '2026062700001', patient: 'Fernanda Oliveira', tipo: 'Sangue venoso', volume: '5 mL', responsavel: 'Enf. Sandra Pires', coletadoEm: '27/06/2026 07:30', status: 'Concluída' },
+      { codigo: '2026062700002', patient: 'Roberto Santos', tipo: 'Sangue venoso', volume: '3 mL', responsavel: 'Enf. Carlos Ramos', coletadoEm: '27/06/2026 07:45', status: 'Em análise' },
+      { codigo: '2026062700003', patient: 'Mariana Costa', tipo: 'Urina', volume: '10 mL', responsavel: 'Tec. Juliana Silva', coletadoEm: '27/06/2026 08:00', status: 'Concluída' },
+      { codigo: '2026062600004', patient: 'José Almeida', tipo: 'Sangue venoso', volume: '5 mL', responsavel: 'Enf. Sandra Pires', coletadoEm: '26/06/2026 09:15', status: 'Aguardando' },
+      { codigo: '2026062600005', patient: 'Beatriz Souza', tipo: 'Sangue venoso', volume: '3 mL', responsavel: 'Enf. Carlos Ramos', coletadoEm: '26/06/2026 09:30', status: 'Rejeitada' },
+      { codigo: '2026062600006', patient: 'Diego Ferreira', tipo: 'Sangue venoso', volume: '5 mL', responsavel: 'Tec. Juliana Silva', coletadoEm: '26/06/2026 10:00', status: 'Em análise' },
+      { codigo: '2026062500007', patient: 'Camila Ramos', tipo: 'Fezes', volume: '5 g', responsavel: 'Enf. Sandra Pires', coletadoEm: '25/06/2026 08:45', status: 'Coletada' },
+      { codigo: '2026062500008', patient: 'Lucas Barros', tipo: 'Sangue venoso', volume: '7 mL', responsavel: 'Enf. Carlos Ramos', coletadoEm: '25/06/2026 07:50', status: 'Concluída' },
+      { codigo: '2026062400009', patient: 'Tatiana Lima', tipo: 'Sangue venoso', volume: '5 mL', responsavel: 'Tec. Juliana Silva', coletadoEm: '24/06/2026 08:20', status: 'Concluída' },
+      { codigo: '2026062400010', patient: 'André Pereira', tipo: 'Sangue venoso', volume: '5 mL', responsavel: 'Enf. Sandra Pires', coletadoEm: '24/06/2026 09:05', status: 'Em análise' },
+    ];
+
+    function statusClass(s) {
+      if (s === 'Concluída') return 'bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-500';
+      if (s === 'Em análise') return 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-400';
+      if (s === 'Coletada') return 'bg-blue-light-50 text-blue-light-700 dark:bg-blue-light-500/15 dark:text-blue-light-500';
+      if (s === 'Aguardando') return 'bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-500';
+      return 'bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500';
+    }
+
+    function render() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const sf = document.getElementById('status-filter').value;
+      const filtered = ROWS.filter((r) =>
+        (!q || r.patient.toLowerCase().includes(q) || r.codigo.includes(q)) &&
+        (!sf || r.status === sf)
+      );
+      document.getElementById('rows').innerHTML = filtered.length
+        ? filtered.map((r) => `
+          <tr class="text-body">
+            <td class="py-3"><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500" /></td>
+            <td class="py-3 pr-4 font-mono text-xs text-muted">${r.codigo}</td>
+            <td class="py-3 pr-4 font-medium text-heading">${r.patient}</td>
+            <td class="py-3 pr-4">${r.tipo}</td>
+            <td class="py-3 pr-4 text-muted">${r.volume}</td>
+            <td class="py-3 pr-4 text-muted">${r.responsavel}</td>
+            <td class="py-3 pr-4 text-muted">${r.coletadoEm}</td>
+            <td class="py-3 pr-4"><span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass(r.status)}">${r.status}</span></td>
+            <td class="py-3 pr-4">
+              <div class="flex items-center justify-end gap-1">
+                <button class="rounded-md p-1.5 text-muted hover:bg-gray-100 hover:text-brand-500 dark:hover:bg-gray-800">${icon('eye', { size: 16 })}</button>
+                <button class="rounded-md p-1.5 text-muted hover:bg-gray-100 hover:text-brand-500 dark:hover:bg-gray-800">${icon('edit', { size: 16 })}</button>
+                <button class="rounded-md p-1.5 text-muted hover:bg-error-50 hover:text-error-600 dark:hover:bg-error-500/15">${icon('trash', { size: 16 })}</button>
+              </div>
+            </td>
+          </tr>`).join('')
+        : '<tr><td colspan="9" class="py-8 text-center text-sm text-muted">Nenhuma amostra encontrada.</td></tr>';
+      document.getElementById('row-count').textContent = filtered.length;
+    }
+
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('status-filter').addEventListener('change', render);
+    render();
+  </script>
+</body>
+</html>
